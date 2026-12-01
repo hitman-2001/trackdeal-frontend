@@ -1399,7 +1399,6 @@ function openEdit(row) {
     source: row.source || row.leadId?.source || 'walk_in',
     city: row.city || row.leadId?.city || '',
     address: row.address || row.leadId?.address || '',
-    classId: row.classId?._id || row.classId || '',
     status: row.status || 'active',
     notes: row.notes || row.leadId?.notes || '',
     customFields: { ...(row.customFields || row.leadId?.customFields || {}) },
@@ -1433,6 +1432,10 @@ async function save() {
       customFields: form.value.customFields || {},
     };
     if (editing.value) {
+      // classId is a populated object in the student list response, and this
+      // form does not edit the class assignment. Keep the persisted value by
+      // leaving it out of the update instead of sending the populated object.
+      delete payload.classId;
       await updateEducationStudent(editing.value._id, payload);
     } else {
       await createEducationStudent(payload);
