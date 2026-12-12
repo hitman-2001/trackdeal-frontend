@@ -226,6 +226,10 @@
           </button>
         </div>
 
+        <div class="rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-3 text-[11px] text-blue-800 dark:border-blue-900/50 dark:bg-blue-950/20 dark:text-blue-200" role="status">
+          <span class="font-bold">Preview only:</span> dropping a spreadsheet reads it for review. No rows are saved until you click the Import button below.
+        </div>
+
         <!-- Metric Highlights -->
         <div class="grid grid-cols-3 gap-2 sm:gap-3">
           <div class="bg-surface border border-default rounded-xl p-2.5 sm:p-3 text-center shadow-xs">
@@ -304,7 +308,7 @@
           <div class="px-3.5 py-2 border-b border-default bg-white dark:bg-slate-900 text-[10px] text-slate-500">{{ activeResultDescription }}</div>
           <div v-if="activeResultRows.length" class="max-h-72 overflow-auto">
             <table class="w-full text-left text-xs">
-              <thead class="text-[10px] uppercase font-bold text-slate-400 border-b border-default bg-slate-50/50 dark:bg-slate-900/50 sticky top-0 z-10">
+              <thead class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 border-b border-default bg-slate-100 dark:bg-slate-900 sticky top-0 z-20 shadow-sm">
                 <tr>
                   <th class="py-2 px-3">Sheet Row</th>
                   <th class="py-2 px-3">Student / Lead</th>
@@ -343,7 +347,7 @@
           </div>
           <div class="max-h-64 overflow-x-auto overflow-y-auto">
             <table class="w-full text-left text-xs whitespace-nowrap">
-              <thead class="text-[10px] uppercase font-bold text-slate-400 border-b border-default bg-slate-50/50 dark:bg-slate-900/50 sticky top-0 z-10">
+              <thead class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 border-b border-default bg-slate-100 dark:bg-slate-900 sticky top-0 z-20 shadow-sm">
                 <tr>
                   <th class="py-2 px-3">Status</th>
                   <th class="py-2 px-3">Name</th>
@@ -1583,6 +1587,7 @@ function salesLeadImportRow(row) {
 }
 
 async function executeImport() {
+  if (!file.value || isUploading.value) return;
   const validRows = parsedRows.value.filter((r) => r._isValid && r._importStatus !== 'processed');
   if (validRows.length === 0) return;
 
