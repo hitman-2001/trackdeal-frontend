@@ -273,7 +273,7 @@
         <!-- Incomplete Rows Notice -->
         <div v-if="invalidRowsCount > 0" class="p-3 bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/30 rounded-xl text-amber-800 dark:text-amber-300 text-[11px] flex items-start gap-2">
           <PhWarningCircle :size="16" class="shrink-0 mt-0.5 text-amber-600" />
-          <span>{{ invalidRowsCount }} row(s) are missing required fields ({{ isEducation ? 'First Name, Primary Mobile, or School Name' : 'Name or Mobile' }}) and will be skipped during import.</span>
+          <span>{{ invalidRowsCount }} row(s) need attention. Review the reason shown on each row before importing.</span>
         </div>
 
         <!-- Progress Bar when uploading -->
@@ -955,6 +955,15 @@ function cleanMobileNumber(raw) {
   return str;
 }
 
+function normalizeStandard(raw) {
+  const value = String(raw ?? '').trim().toUpperCase().replace(/^(?:CLASS|GRADE|STD\.?|STANDARD)\s*/i, '');
+  const romanStandards = {
+    I: '1', II: '2', III: '3', IV: '4', V: '5', VI: '6',
+    VII: '7', VIII: '8', IX: '9', X: '10', XI: '11', XII: '12',
+  };
+  return romanStandards[value] || value;
+}
+
 function normalizePropertyType(raw) {
   if (!raw) return undefined;
   const lower = String(raw).toLowerCase().trim();
@@ -1089,7 +1098,7 @@ function normalizeRow(row, rowIndex = 0, context = {}) {
     else if (itLower === 'integrated' || itLower === 'integrated college' || itLower === 'integrated school') institutionType = 'Integrated';
   }
   const educationBoard = getColVal('educationBoard', ['educationboard', 'board', 'boardname', 'syllabus']);
-  const standard = getColVal('standard', ['standard', 'grade', 'standardgrade', 'class', 'std']);
+  const standard = normalizeStandard(getColVal('standard', ['standard', 'grade', 'standardgrade', 'class', 'std']));
   const academicStream = getColVal('academicStream', ['academicstream', 'stream', 'academic']);
   const currentCoaching = getColVal('currentCoaching', ['currentcoaching', 'coaching', 'privateclasses', 'classes', 'tuition']);
   const email = getColVal('email', ['email', 'mail', 'emailaddress']);
@@ -1499,14 +1508,22 @@ async function executeImport() {
           ? educationLeadImportRow(row)
           : salesLeadImportRow(row)
     );
-    const response = props.target === 'students'
-      ? await bulkImportEducationStudents(rows)
-      : isEducation.value
-        ? await bulkImportEducationLeads(rows)
-        : await bulkImportLeads(rows);
-    const result = response.data || response;
-    uploadedCount.value = validRows.length;
-    (result.errors || []).forEach((error) => {
+    const batchSize = 1000;
+    const result = { importedCount: 0, failedCount: 0, errors: [] };
+    for (let start = 0; start < rows.length; start += batchSize) {
+      const batch = rows.slice(start, start + batchSize);
+      const response = props.target === 'students'
+        ? await bulkImportEducationStudents(batch)
+        : isEducation.value
+          ? await bulkImportEducationLeads(batch)
+          : await bulkImportLeads(batch);
+      const batchResult = response.data || response;
+      result.importedCount += batchResult.importedCount || 0;
+      result.failedCount += batchResult.failedCount || 0;
+      result.errors.push(...(batchResult.errors || []).map((error) => ({ ...error, index: error.index + start })));
+      uploadedCount.value = Math.min(start + batch.length, validRows.length);
+    }
+    result.errors.forEach((error) => {
       const row = validRows[error.index];
       if (row) {
         row._isValid = false;
@@ -1519,9 +1536,11 @@ async function executeImport() {
       message: `Batch import finished. Successfully imported ${result.importedCount} ${entityLabel}${result.failedCount > 0 ? ` (${result.failedCount} failed)` : ''}.`,
       type: result.importedCount > 0 ? 'success' : 'error',
     });
-    resetFile();
     emit('success');
-    emit('close');
+    if (result.failedCount === 0) {
+      resetFile();
+      emit('close');
+    }
   } catch (err) {
     store.dispatch('notifications/triggerToast', {
       message: err?.response?.data?.error?.message || err?.userMessage || err?.message || 'Bulk import failed. Please try again.',
