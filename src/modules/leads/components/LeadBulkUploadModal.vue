@@ -233,8 +233,8 @@
             <p class="text-sm sm:text-base font-extrabold text-slate-800 dark:text-slate-100 mt-0.5 font-tabular">{{ parsedRows.length }}</p>
           </div>
           <div class="bg-surface border border-emerald-200 dark:border-emerald-900/40 rounded-xl p-2.5 sm:p-3 text-center shadow-xs">
-            <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block truncate">Ready</span>
-            <p class="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5 font-tabular">{{ validRowsCount }}</p>
+            <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 block truncate">{{ hasImportResults ? 'Processed' : 'Ready' }}</span>
+            <p class="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5 font-tabular">{{ hasImportResults ? processedRows.length : validRowsCount }}</p>
           </div>
           <div class="bg-surface border border-amber-200 dark:border-amber-900/40 rounded-xl p-2.5 sm:p-3 text-center shadow-xs">
             <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 block truncate">Skipped</span>
@@ -287,6 +287,51 @@
           </div>
         </div>
 
+        <!-- Import outcome tabs -->
+        <section class="border border-default rounded-xl overflow-hidden bg-surface" aria-label="Import row results">
+          <div class="px-3.5 sm:px-4 pt-3 bg-slate-50 dark:bg-slate-850 border-b border-default">
+            <h3 class="font-bold text-xs text-slate-800 dark:text-slate-100">Row Results</h3>
+            <p class="text-[10px] text-slate-500 mt-1 mb-2">Review skipped rows, successful imports, and errors returned during import.</p>
+            <div class="flex gap-1 overflow-x-auto" role="tablist" aria-label="Filter rows by import result">
+              <button v-for="tab in resultTabs" :key="tab.key" type="button" role="tab"
+                :aria-selected="activeResultTab === tab.key" @click="activeResultTab = tab.key"
+                class="px-3 py-2 rounded-t-lg border border-b-0 text-[11px] font-bold whitespace-nowrap transition-colors"
+                :class="activeResultTab === tab.key ? tab.activeClass : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'">
+                {{ tab.label }} <span class="ml-1 tabular-nums">{{ tab.count }}</span>
+              </button>
+            </div>
+          </div>
+          <div class="px-3.5 py-2 border-b border-default bg-white dark:bg-slate-900 text-[10px] text-slate-500">{{ activeResultDescription }}</div>
+          <div v-if="activeResultRows.length" class="max-h-72 overflow-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-[10px] uppercase font-bold text-slate-400 border-b border-default bg-slate-50/50 dark:bg-slate-900/50 sticky top-0 z-10">
+                <tr>
+                  <th class="py-2 px-3">Sheet Row</th>
+                  <th class="py-2 px-3">Student / Lead</th>
+                  <th class="py-2 px-3">Primary Mobile</th>
+                  <th v-if="isEducation" class="py-2 px-3">School</th>
+                  <th v-if="isEducation" class="py-2 px-3">Grade</th>
+                  <th class="py-2 px-3 min-w-[220px]">{{ activeResultTab === 'processed' ? 'Result' : 'Reason' }}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                <tr v-for="row in activeResultRows" :key="row._sourceRowNumber" class="align-top">
+                  <td class="py-2.5 px-3 text-slate-500 tabular-nums">{{ row._sourceRowNumber }}</td>
+                  <td class="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-100">{{ [row.firstName, row.lastName].filter(Boolean).join(' ') || 'Name not provided' }}</td>
+                  <td class="py-2.5 px-3 font-mono text-[11px]">{{ row.mobile || 'Not provided' }}</td>
+                  <td v-if="isEducation" class="py-2.5 px-3 text-slate-600 dark:text-slate-300">{{ row.schoolName || 'Not provided' }}</td>
+                  <td v-if="isEducation" class="py-2.5 px-3 text-slate-600 dark:text-slate-300">{{ row.standard || 'Not provided' }}</td>
+                  <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300 break-words">{{ row._errorReason || (row._importStatus === 'processed' ? 'Imported successfully.' : 'Validated and ready to import.') }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div v-else class="px-4 py-8 text-center">
+            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">{{ activeResultEmptyTitle }}</p>
+            <p class="text-[10px] text-slate-400 mt-1 max-w-lg mx-auto">{{ activeResultEmptyDescription }}</p>
+          </div>
+        </section>
+
         <!-- Dynamic Preview Table -->
         <div class="border border-default rounded-xl overflow-hidden bg-surface">
           <div class="px-3.5 sm:px-4 py-2.5 bg-slate-50 dark:bg-slate-850 border-b border-default flex items-center justify-between gap-2">
@@ -317,21 +362,27 @@
                 <tr
                   v-for="(row, idx) in parsedRows.slice(0, 15)"
                   :key="idx"
-                  :class="row._isValid ? 'hover:bg-slate-50/50 dark:hover:bg-slate-850/40' : 'bg-rose-50/30 dark:bg-rose-950/10 text-rose-700 dark:text-rose-400'"
+                  :class="row._importStatus === 'error' ? 'bg-rose-50/30 dark:bg-rose-950/10 text-rose-700 dark:text-rose-400' : 'hover:bg-slate-50/50 dark:hover:bg-slate-850/40'"
                 >
                   <td class="py-2 px-3">
                     <span
-                      v-if="row._isValid"
+                      v-if="row._importStatus === 'processed'"
                       class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded-full"
                     >
-                      <PhCheckCircle :size="10" weight="bold" /> Valid
+                      <PhCheckCircle :size="10" weight="bold" /> Processed
+                    </span>
+                    <span
+                      v-else-if="row._isValid && row._importStatus !== 'error'"
+                      class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded-full"
+                    >
+                      <PhCheckCircle :size="10" weight="bold" /> Ready
                     </span>
                     <span
                       v-else
                       class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40 px-1.5 py-0.5 rounded-full"
                       :title="row._errorReason"
                     >
-                      <PhXCircle :size="10" weight="bold" /> Skip
+                      <PhXCircle :size="10" weight="bold" /> {{ row._importStatus === 'error' ? 'Error' : 'Skipped' }}
                     </span>
                   </td>
                   <td class="py-2 px-3 font-semibold">{{ row.firstName }} {{ row.lastName }}</td>
@@ -385,18 +436,18 @@
           class="btn-sm btn-secondary justify-center text-xs font-semibold py-2"
           :disabled="isUploading"
         >
-          Cancel
+          {{ hasImportResults ? 'Close' : 'Cancel' }}
         </button>
         <button
           v-if="file"
           type="button"
-          @click="executeImport"
+          @click="hasImportResults && validRowsCount === 0 ? handleClose() : executeImport()"
           class="btn-sm btn-primary gap-1.5 font-bold justify-center text-xs py-2 shadow-xs active:scale-[0.98] transition-transform truncate"
-          :disabled="isUploading || validRowsCount === 0"
+          :disabled="isUploading || (!hasImportResults && validRowsCount === 0)"
         >
           <PhFloppyDisk :size="14" weight="bold" class="shrink-0" />
           <span v-if="isUploading">Importing... ({{ uploadProgress }}%)</span>
-          <span v-else class="truncate">Import {{ validRowsCount }} {{ isEducation ? 'Leads' : 'Leads' }}</span>
+          <span v-else class="truncate">{{ hasImportResults && validRowsCount === 0 ? 'Done' : hasImportResults ? `Continue Import ${validRowsCount} Rows` : `Import ${validRowsCount} Leads` }}</span>
         </button>
       </div>
     </template>
@@ -463,6 +514,8 @@ const rawJsonData = ref([]);
 const cachedDuplicates = ref(new Map());
 const isUploading = ref(false);
 const uploadedCount = ref(0);
+const activeResultTab = ref('skipped');
+const hasImportResults = ref(false);
 
 // Column Definitions List
 const availableColumns = ref([]);
@@ -845,8 +898,37 @@ function handleAddInlineColumn() {
   showAddColumnRow.value = false;
 }
 
-const validRowsCount = computed(() => parsedRows.value.filter((r) => r._isValid).length);
+const validRowsCount = computed(() => parsedRows.value.filter((r) => r._isValid && r._importStatus !== 'processed').length);
 const invalidRowsCount = computed(() => parsedRows.value.filter((r) => !r._isValid).length);
+const errorRowsCount = computed(() => parsedRows.value.filter((r) => r._importStatus === 'error').length);
+const skippedRows = computed(() => parsedRows.value.filter((r) => r._importStatus === 'skipped'));
+const errorRows = computed(() => parsedRows.value.filter((r) => r._importStatus === 'error'));
+const processedRows = computed(() => parsedRows.value.filter((r) => r._importStatus === 'processed'));
+const resultTabs = computed(() => [
+  { key: 'errors', label: 'Errors', count: errorRowsCount.value, activeClass: 'border-rose-200 bg-white text-rose-700 dark:border-rose-900 dark:bg-slate-900 dark:text-rose-300' },
+  { key: 'skipped', label: 'Skipped', count: skippedRows.value.length, activeClass: 'border-amber-200 bg-white text-amber-700 dark:border-amber-900 dark:bg-slate-900 dark:text-amber-300' },
+  { key: 'processed', label: 'Processed', count: processedRows.value.length, activeClass: 'border-emerald-200 bg-white text-emerald-700 dark:border-emerald-900 dark:bg-slate-900 dark:text-emerald-300' },
+]);
+const activeResultRows = computed(() => ({
+  errors: errorRows.value,
+  skipped: skippedRows.value,
+  processed: processedRows.value,
+}[activeResultTab.value] || []));
+const activeResultDescription = computed(() => ({
+  errors: 'Rows that passed the preview but were rejected during import. The reason below explains what to correct.',
+  skipped: 'Rows that did not pass validation and were not sent to the server. These rows do not count as import errors.',
+  processed: 'Rows successfully created in TrackDeal during this import.',
+}[activeResultTab.value]));
+const activeResultEmptyTitle = computed(() => ({
+  errors: hasImportResults.value ? 'No import errors' : 'No import errors yet',
+  skipped: 'No skipped rows',
+  processed: hasImportResults.value ? 'No rows were processed successfully' : 'Nothing has been imported yet',
+}[activeResultTab.value]));
+const activeResultEmptyDescription = computed(() => ({
+  errors: hasImportResults.value ? 'Every row that was submitted was accepted.' : 'Server-side import errors will appear here after you start importing.',
+  skipped: 'Every detected row passed the current validation checks.',
+  processed: hasImportResults.value ? 'Check the Errors and Skipped tabs for rows that need attention.' : 'Rows will appear here after they are successfully imported.',
+}[activeResultTab.value]));
 const uploadProgress = computed(() => {
   if (validRowsCount.value === 0) return 0;
   return Math.round((uploadedCount.value / validRowsCount.value) * 100);
@@ -1011,6 +1093,8 @@ function parseSpreadsheet(selectedFile) {
   cachedDuplicates.value = new Map();
   detectedHeaders.value = [];
   uploadedCount.value = 0;
+  activeResultTab.value = 'skipped';
+  hasImportResults.value = false;
 
   const reader = new FileReader();
   reader.onload = async (e) => {
@@ -1320,6 +1404,8 @@ function normalizeRow(row, rowIndex = 0, context = {}) {
   }
 
   return {
+    _sourceRowNumber: rowIndex + 2,
+    _importStatus: isValid ? 'ready' : 'skipped',
     firstName,
     lastName,
     mobile,
@@ -1384,6 +1470,8 @@ function resetFile() {
   parsedRows.value = [];
   detectedHeaders.value = [];
   uploadedCount.value = 0;
+  activeResultTab.value = 'skipped';
+  hasImportResults.value = false;
   if (fileInput.value) fileInput.value.value = '';
 }
 
@@ -1495,7 +1583,7 @@ function salesLeadImportRow(row) {
 }
 
 async function executeImport() {
-  const validRows = parsedRows.value.filter((r) => r._isValid);
+  const validRows = parsedRows.value.filter((r) => r._isValid && r._importStatus !== 'processed');
   if (validRows.length === 0) return;
 
   isUploading.value = true;
@@ -1509,7 +1597,7 @@ async function executeImport() {
           : salesLeadImportRow(row)
     );
     const batchSize = 1000;
-    const result = { importedCount: 0, failedCount: 0, errors: [] };
+    const result = { importedCount: 0, failedCount: 0 };
     for (let start = 0; start < rows.length; start += batchSize) {
       const batch = rows.slice(start, start + batchSize);
       const response = props.target === 'students'
@@ -1520,16 +1608,18 @@ async function executeImport() {
       const batchResult = response.data || response;
       result.importedCount += batchResult.importedCount || 0;
       result.failedCount += batchResult.failedCount || 0;
-      result.errors.push(...(batchResult.errors || []).map((error) => ({ ...error, index: error.index + start })));
+      validRows.slice(start, start + batch.length).forEach((row) => { row._importStatus = 'processed'; });
+      (batchResult.errors || []).forEach((error) => {
+        const row = validRows[start + error.index];
+        if (row) {
+          row._importStatus = 'error';
+          row._errorReason = error.message || 'The server could not import this row.';
+        }
+      });
+      hasImportResults.value = true;
       uploadedCount.value = Math.min(start + batch.length, validRows.length);
     }
-    result.errors.forEach((error) => {
-      const row = validRows[error.index];
-      if (row) {
-        row._isValid = false;
-        row._errorReason = error.message;
-      }
-    });
+    activeResultTab.value = errorRowsCount.value > 0 ? 'errors' : 'processed';
 
     const entityLabel = props.target === 'students' ? 'students' : 'leads';
     store.dispatch('notifications/triggerToast', {
@@ -1537,11 +1627,8 @@ async function executeImport() {
       type: result.importedCount > 0 ? 'success' : 'error',
     });
     emit('success');
-    if (result.failedCount === 0) {
-      resetFile();
-      emit('close');
-    }
   } catch (err) {
+    if (hasImportResults.value) activeResultTab.value = errorRowsCount.value > 0 ? 'errors' : 'processed';
     store.dispatch('notifications/triggerToast', {
       message: err?.response?.data?.error?.message || err?.userMessage || err?.message || 'Bulk import failed. Please try again.',
       type: 'error',
