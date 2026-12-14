@@ -2350,13 +2350,12 @@ const vClickOutside = {
   .navbar-left {
     gap: 10px;
     min-width: auto !important;
-    flex-shrink: 1;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    width: max-content;
+    position: static;
+    transform: none;
+    width: auto;
   }
   .navbar-left .app-navbar-brand-link {
     margin-left: 0;
@@ -2380,8 +2379,8 @@ const vClickOutside = {
     align-items: center;
   }
   .trackdeal-nav-logo {
-    height: 48px !important;
-    max-width: 165px !important;
+    height: 44px !important;
+    max-width: 145px !important;
     object-fit: contain;
   }
   .real-estate-logo {
