@@ -10,7 +10,7 @@
         <!-- Brand Logo & Workspace Tag -->
         <router-link
           to="/app/dashboard"
-          class="logo-container"
+          class="logo-container app-navbar-brand-link"
           title="TrackDeal Home"
         >
           <img
@@ -1436,6 +1436,10 @@ const vClickOutside = {
   min-width: 220px;
 }
 
+.navbar-left .app-navbar-brand-link {
+  display: flex;
+}
+
 .logo-container {
   display: flex;
   align-items: center;
@@ -1450,9 +1454,9 @@ const vClickOutside = {
 }
 
 .trackdeal-nav-logo {
-  height: 34px;
+  height: 56px;
   width: auto;
-  max-width: 175px;
+  max-width: 190px;
 }
 
 .real-estate-logo {
@@ -2099,6 +2103,10 @@ const vClickOutside = {
 }
 
 @media (min-width: 1024px) {
+  .navbar-left .app-navbar-brand-link {
+    margin-left: 22px;
+  }
+
   .app-footer {
     width: 100%;
     background: rgba(255, 255, 255, 0.94);
@@ -2345,6 +2353,13 @@ const vClickOutside = {
     flex-shrink: 1;
     display: flex;
     align-items: center;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+  }
+  .navbar-left .app-navbar-brand-link {
+    margin-left: 0;
   }
   .navbar-right {
     gap: 8px;
@@ -2365,7 +2380,7 @@ const vClickOutside = {
     align-items: center;
   }
   .trackdeal-nav-logo {
-    height: 36px !important;
+    height: 48px !important;
     max-width: 165px !important;
     object-fit: contain;
   }

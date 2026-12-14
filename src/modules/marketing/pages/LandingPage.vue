@@ -193,11 +193,13 @@
         <div class="lp-bento">
           <!-- Lead management — wide card -->
           <div class="bento-card bento-wide reveal">
-            <div class="bento-icon-wrap bento-blue">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" fill="currentColor"/></svg>
+            <div class="bento-lead-copy">
+              <div class="bento-icon-wrap bento-blue">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" fill="currentColor"/></svg>
+              </div>
+              <h3>See the lead.<br />Know the exact next step.</h3>
+              <p>Consolidate leads from websites, WhatsApp, calls, ads, and walk-ins. Keep notes, discussion history, and callback reminders in one unified record.</p>
             </div>
-            <h3>See the lead.<br />Know the exact next step.</h3>
-            <p>Consolidate leads from websites, WhatsApp, calls, ads, and walk-ins. Keep notes, discussion history, and callback reminders in one unified record.</p>
             <div class="bento-lead-demo">
               <div class="bld-card">
                 <div class="bld-avatar bld-av1">PS</div>
@@ -565,7 +567,7 @@ onUnmounted(() => {
   max-width: 1160px;
   margin: 0 auto;
   padding: 0 24px;
-  height: 68px;
+  height: 84px;
   display: flex;
   align-items: center;
   gap: 32px;
@@ -577,9 +579,9 @@ onUnmounted(() => {
   text-decoration: none;
 }
 .lp-brand-logo {
-  height: 36px;
+  height: 64px;
   width: auto;
-  max-width: 175px;
+  max-width: 210px;
   object-fit: contain;
   display: block;
 }
@@ -1012,7 +1014,7 @@ onUnmounted(() => {
   padding: 0 4px;
 }
 .mock-logo-img {
-  height: 24px;
+  height: 42px;
   width: auto;
   object-fit: contain;
 }
@@ -1174,7 +1176,10 @@ onUnmounted(() => {
 
 /* ─── FEATURES ──────────────────────────────── */
 .lp-features {
-  padding: 100px 24px;
+  padding: 80px 24px;
+}
+.lp-features .lp-section-header {
+  margin-bottom: 44px;
 }
 .lp-section-header {
   text-align: center;
@@ -1214,14 +1219,14 @@ onUnmounted(() => {
 /* Bento grid */
 .lp-bento {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
 .bento-card {
   background: var(--lp-surface);
   border: 1px solid #e5e5dd;
   border-radius: 18px;
-  padding: 28px;
+  padding: 24px;
   transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
   position: relative;
   overflow: hidden;
@@ -1240,9 +1245,17 @@ onUnmounted(() => {
   transform: translateY(-3px);
   box-shadow: 0 16px 48px -12px rgba(33, 60, 49, 0.14), 0 0 0 1px rgba(37, 78, 59, 0.08);
 }
-.bento-wide { grid-column: span 4; }
-.bento-narrow { grid-column: span 2; }
-.bento-mid { grid-column: span 3; }
+.bento-wide {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 24px;
+}
+.bento-narrow,
+.bento-mid { grid-column: span 1; }
+.bento-lead-copy,
+.bento-lead-demo { min-width: 0; }
 
 .bento-card h3 {
   font-size: 19px;
@@ -1274,7 +1287,7 @@ onUnmounted(() => {
 
 /* Lead demo */
 .bento-lead-demo {
-  margin-top: 24px;
+  margin-top: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1327,7 +1340,7 @@ onUnmounted(() => {
 
 /* Class pills */
 .bento-class-pills {
-  margin-top: 24px;
+  margin-top: 18px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1348,7 +1361,7 @@ onUnmounted(() => {
   align-items: flex-end;
   gap: 6px;
   height: 60px;
-  margin-top: 24px;
+  margin-top: 18px;
 }
 .mini-bar {
   flex: 1;
@@ -1386,7 +1399,7 @@ onUnmounted(() => {
 .bento-team-row {
   display: flex;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 16px;
   flex-wrap: wrap;
 }
 .team-pill {
@@ -1413,7 +1426,7 @@ onUnmounted(() => {
 .bento-mobile-demo {
   display: flex;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 .bmd-btn {
   flex: 1;
@@ -1732,8 +1745,9 @@ onUnmounted(() => {
 @media (max-width: 900px) {
   .lp-nav-links, .lp-nav-actions { display: none; }
   .lp-hamburger { display: flex; }
-  .lp-bento { grid-template-columns: 1fr 1fr; }
-  .bento-wide, .bento-narrow, .bento-mid { grid-column: span 2; }
+  .lp-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bento-wide { grid-column: span 2; }
+  .bento-narrow, .bento-mid { grid-column: span 1; }
   .lp-steps { grid-template-columns: 1fr; gap: 32px; }
   .lp-steps::before { display: none; }
   .lp-mockup-body { grid-template-columns: 1fr; }
@@ -1747,12 +1761,12 @@ onUnmounted(() => {
 
   /* Nav */
   .lp-nav-inner {
-    height: 60px;
+    height: 68px;
     padding: 0 16px;
   }
   .lp-brand-logo {
-    height: 28px;
-    max-width: 140px;
+    height: 48px;
+    max-width: 160px;
   }
 
   /* Hero */
@@ -1903,6 +1917,9 @@ onUnmounted(() => {
   }
   .bento-wide, .bento-narrow, .bento-mid {
     grid-column: span 1;
+  }
+  .bento-wide {
+    grid-template-columns: minmax(0, 1fr);
   }
   .bento-card {
     padding: 20px 16px;

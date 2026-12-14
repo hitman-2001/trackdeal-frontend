@@ -17,8 +17,8 @@
         >
           <img
             src="/trackdeal_logo.png"
-            alt="TrackDeal - Lead Management System"
-            class="auth-showcase-logo h-10 w-auto"
+            alt="TrackDeal CRM & LMS"
+            class="auth-showcase-logo h-14 w-auto"
           />
         </router-link>
       </div>
@@ -134,8 +134,8 @@
           <router-link to="/" aria-label="TrackDeal Home">
             <img
               src="/trackdeal_logo.png"
-              alt="TrackDeal - Lead Management System"
-              class="auth-mobile-logo h-9 w-auto"
+              alt="TrackDeal CRM & LMS"
+              class="auth-mobile-logo h-14 w-auto"
             />
           </router-link>
         </div>

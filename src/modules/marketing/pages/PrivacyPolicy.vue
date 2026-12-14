@@ -4,7 +4,7 @@
     <header class="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <router-link to="/" class="flex items-center gap-2.5">
-          <img src="/trackdeal_logo.png" alt="TrackDeal Logo" class="h-8 w-auto object-contain" />
+          <img src="/trackdeal_logo.png" alt="TrackDeal CRM & LMS" class="h-14 w-auto object-contain" />
         </router-link>
 
         <div class="flex items-center gap-3">
